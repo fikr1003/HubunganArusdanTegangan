@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hubungan Arus dan Tegangan</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 600px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    input[readonly] {
+      background-color: #f3f3f3;
+      font-weight: bold;
+    }
+    button {
+      margin-top: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    canvas {
+      max-width: 700px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Tabel Hubungan Arus dan Tegangan</h2>
+
+<table id="dataTable">
+  <thead>
+    <tr>
+      <!-- ================= CATATAN =================
+           UBAH NAMA HEADER DI SINI (ADMIN)
+           Contoh:
+           "Waktu (s)"
+           "Jarak (m)"
+      ============================================= -->
+      <th>Tegangan (V)</th>
+      <th>Arus (I)</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody">
+    <!-- BARIS AWAL (X FIX, KELIPATAN 5) -->
+    <tr>
+      <td><input type="number" value="3" readonly></td>
+      <td><input type="number" class="yValue"></td>
+    </tr>
+    <tr>
+      <td><input type="number" value="6" readonly></td>
+      <td><input type="number" class="yValue"></td>
+    </tr>
+    <tr>
+      <td><input type="number" value="9" readonly></td>
+      <td><input type="number" class="yValue"></td>
+    </tr>
+    <tr>
+      <td><input type="number" value="12" readonly></td>
+      <td><input type="number" class="yValue"></td>
+    </tr>
+    <tr>
+      <td><input type="number" value="15" readonly></td>
+      <td><input type="number" class="yValue"></td>
+    </tr>
+  </tbody>
+</table>
+
+<button onclick="addRow()">➕ Tambah Baris</button>
+
+<canvas id="myChart"></canvas>
+
+<script>
+/* ================= CATATAN =================
+   ATUR NILAI X DI SINI
+   Jika ingin kelipatan lain:
+   misal 2, 10, dll → ubah nilai stepX
+============================================= */
+const stepX = 3;
+
+let chart;
+
+function getTableData() {
+  const rows = document.querySelectorAll("#tableBody tr");
+  let x = [];
+  let y = [];
+
+  rows.forEach(row => {
+    const cells = row.querySelectorAll("input");
+    const xVal = parseFloat(cells[0].value);
+    const yVal = parseFloat(cells[1].value);
+
+    if (!isNaN(xVal) && !isNaN(yVal)) {
+      x.push(xVal);
+      y.push(yVal);
+    }
+  });
+
+  return { x, y };
+}
+
+function updateChart() {
+  const data = getTableData();
+  const ctx = document.getElementById("myChart").getContext("2d");
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, "rgba(75, 192, 192, 0.5)");
+  gradient.addColorStop(1, "rgba(75, 192, 192, 0)");
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.y,   // X di sumbu horizontal
+      datasets: [{
+        label: "Hubungan Arus dengan Tegangan",
+        data: data.x,   // Y sebagai nilai grafik
+        fill: true,
+        backgroundColor: gradient,
+        borderWidth: 2,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          title: { display: true, text: "Tegangan (V)" }
+        },
+        y: {
+          title: { display: true, text: "Arus (I)" }
+        }
+      }
+    }
+  });
+}
+
+function addRow() {
+  const tbody = document.getElementById("tableBody");
+  const lastRow = tbody.lastElementChild;
+  const lastX = parseFloat(lastRow.children[0].querySelector("input").value);
+
+  const newX = lastX + stepX;
+
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td><input type="number" value="${newX}" readonly></td>
+    <td><input type="number" class="yValue"></td>
+  `;
+
+  tbody.appendChild(row);
+
+  row.querySelector(".yValue").addEventListener("input", updateChart);
+}
+
+document.querySelectorAll(".yValue").forEach(input =>
+  input.addEventListener("input", updateChart)
+);
+
+updateChart();
+</script>
+
+</body>
+</html>
